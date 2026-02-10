@@ -29,8 +29,11 @@
         html,
         body {
             margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
-            background: #1a1a1a;
+            background: #ebf4fa;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -40,7 +43,6 @@
             -webkit-user-select: none;
             user-select: none;
             touch-action: manipulation;
-            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
         }
 
         .device-frame {
@@ -600,6 +602,80 @@
             pointer-events: none;
         }
 
+        .back-button {
+            position: fixed;
+            top: calc(env(safe-area-inset-top) + 20px);
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .back-button svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        /* Debug Modal Styles */
+        .debug-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10005;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .debug-modal-content {
+            background: #121212;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 320px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-break: break-all;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            max-height: 70vh;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+
+        .debug-modal-close {
+            margin-top: 20px;
+            background: #2C2C2C;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
         @keyframes fadeInText {
             from {
                 opacity: 0;
@@ -615,6 +691,15 @@
 </head>
 
 <body>
+    <div id="debug-modal" class="debug-modal">
+        <div class="debug-modal-content">
+            <div
+                style="color: #888; margin-bottom: 10px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 5px;">
+                DEBUG_LOG</div>
+            <div id="debug-content"></div>
+            <button class="debug-modal-close" onclick="closeDebugModal()">Close HUD</button>
+        </div>
+    </div>
     <div class="device-frame" id="app">
         <!-- Loader Screen -->
         <div id="loader-overlay">
@@ -626,12 +711,17 @@
             </div>
             <div class="loader-text">finding the perfect<br>match for you</div>
         </div>
+        <div class="back-button" id="back-button">
+            <svg viewBox="0 0 24 24">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+            </svg>
+        </div>
         <div class="background-wrapper"></div>
 
         <!-- Scene 1 -->
         <div class="scene scene-1">
             <div class="anim-group">
-                <h1>Hi<br>Anoop</h1>
+                <h1 id="greeting-text">Hi<br><span class="user-name">Anoop</span></h1>
                 <img src="assets/g1.png" class="floating-asset s1-g1">
                 <img src="assets/g2.png" class="floating-asset s1-g2">
                 <img src="assets/g3.png" class="floating-asset s1-g3">
@@ -668,7 +758,7 @@
                                 <span class="my-dear">My dear,</span>
                                 <div class="name-container">
                                     <span class="intro-heart">♥</span>
-                                    <span class="cursive-name">Anoop</span>
+                                    <span class="cursive-name user-name">Anoop</span>
                                     <span class="intro-heart">♥</span>
                                 </div>
                             </div>
@@ -755,6 +845,114 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
     <script>
+        // ===== PayZapp Bridge =====
+        // Set to true to force mock data for local testing
+        const USE_MOCK_DATA = false;
+
+        const MOCK_DATA = {
+            totalSpends: 112826.9,
+            offusMerchantName: "Amazon",
+            platformMonthlyUsers: 1758985,
+            platformMonthlyVolumeCr: 5125.303528266006,
+            frqP2mPayeeTxnCount: 2,
+            streakDays: 1,
+            userTotalCashbackEarned: 20,
+            cashbackSpends: 5,
+            maxHour: 11,
+            totalTxns: 4,
+            rcbpTxns: 3,
+            txnCountMaxHourwise: 2,
+            maxMonth: "2025-02-01",
+            frqP2pPayeeTxnCount: 3,
+            frqP2pPayee: "SPARSH",
+            userName: "ANOOP SINGH",
+            // Fields below are not in API but used for our logic testing
+            product: "smartbuy",
+            ctaLink: "https://www.hdfcbank.com/personal/pay/cards/credit-cards"
+        };
+
+        function showDebugModal(content) {
+            const modal = document.getElementById('debug-modal');
+            const pre = document.getElementById('debug-content');
+            if (modal && pre) {
+                pre.textContent = typeof content === 'object' ? JSON.stringify(content, null, 2) : String(content);
+                modal.style.display = 'flex';
+            }
+        }
+
+        // Wait for PayZapp bridge to be injected by the native layer
+        function waitForBridge(maxWaitMs = 3000, intervalMs = 100) {
+            return new Promise((resolve) => {
+                if (window.payzapp) return resolve(true);
+
+                let elapsed = 0;
+                const timer = setInterval(() => {
+                    elapsed += intervalMs;
+                    if (window.payzapp) {
+                        clearInterval(timer);
+                        resolve(true);
+                    } else if (elapsed >= maxWaitMs) {
+                        clearInterval(timer);
+                        resolve(false);
+                    }
+                }, intervalMs);
+            });
+        }
+
+        async function fetchRemoteData() {
+            try {
+                let data;
+
+                if (USE_MOCK_DATA) {
+                    data = MOCK_DATA;
+                    showDebugModal('🧪 Using Mock Data:\n' + JSON.stringify(data, null, 2));
+                } else {
+                    // Wait for the native bridge to be injected
+                    const bridgeReady = await waitForBridge(3000);
+
+                    if (bridgeReady && window.payzapp) {
+                        const jsonString = await window.payzapp.fetchRemoteData();
+                        data = JSON.parse(jsonString);
+                        // showDebugModal('✓ PayZapp Data Received:\n' + JSON.stringify(data, null, 2));
+                    } else {
+                        // Bridge never appeared — fallback to mock
+                        data = MOCK_DATA;
+                        // showDebugModal('⚠️ PayZapp bridge not found after 3s. Using fallback mock data:\n' + JSON.stringify(data, null, 2));
+                    }
+                }
+
+                return data;
+            } catch (e) {
+                console.error('Error fetching remote data:', e);
+                showDebugModal('❌ Error fetching data:\n' + e.message + '\n\nFalling back to mock data.');
+                return MOCK_DATA;
+            }
+        }
+
+        function openDeepLink(link) {
+            try {
+                if (window.payzapp) {
+                    window.payzapp.openDeeplink(link);
+                } else {
+                    showDebugModal('openDeeplink called (no bridge):\n' + link);
+                }
+            } catch (e) {
+                console.error('openDeeplink error:', e);
+            }
+        }
+
+        function goBack() {
+            try {
+                if (window.payzapp) {
+                    window.payzapp.dismissFlow();
+                } else {
+                    // showDebugModal('dismissFlow called (no bridge)');
+                }
+            } catch (e) {
+                console.error('dismissFlow error:', e);
+            }
+        }
+
         // ===== Product Switching Logic =====
         const PRODUCTS = {
             pixel: { image: 'assets/pixel.png', footer: 'Pixel Credit Card', cta: 'Meet Pixel', ctaLink: '#' },
@@ -763,10 +961,25 @@
             le: { image: 'assets/limit.png', footer: 'Limit Enhancement', cta: 'Upgrade Credit Limit', ctaLink: '#' }
         };
 
-        function initProduct() {
+        async function initPayZappData() {
+            const data = await fetchRemoteData();
             const params = new URLSearchParams(window.location.search);
-            const productId = params.get('product') || 'smartbuy';
+
+            // Priority: URL Param > PayZapp Data > Default
+            const productId = params.get('product') || data.product || 'smartbuy';
+
+            // Extract Name: Prioritize URL > data.userName > data.name > Default
+            let rawName = params.get('name') || data.userName || data.name || 'Anoop';
+
+            // Convert to Title Case (e.g., "PRASHANT SINGH" -> "Prashant")
+            // We only take the first name for a friendlier greeting
+            const firstName = rawName.split(' ')[0];
+            const userName = firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
+
             const config = PRODUCTS[productId] || PRODUCTS['smartbuy'];
+
+            // Update Name in UI
+            document.querySelectorAll('.user-name').forEach(el => el.textContent = userName);
 
             // Show matching message-body, hide others
             document.querySelectorAll('.message-body[data-product]').forEach(el => {
@@ -785,127 +998,187 @@
             const ctaBtn = document.getElementById('cta-button');
             if (ctaBtn) {
                 ctaBtn.textContent = config.cta;
-                if (config.ctaLink && config.ctaLink !== '#') {
-                    ctaBtn.onclick = () => window.location.href = config.ctaLink;
-                }
+                const finalLink = (config.ctaLink && config.ctaLink !== '#') ? config.ctaLink : data.ctaLink;
+                ctaBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (finalLink) openDeepLink(finalLink);
+                };
             }
+
+            // Wire Back Button
+            const backBtn = document.getElementById('back-button');
+            if (backBtn) {
+                backBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    goBack();
+                };
+            }
+
+            // Start animations after data is populated, waiting for Lottie
+            await initAnimations();
+
+            // Signal that data and animation setup is ready
+            state.dataReady = true;
+            tryStartExperience();
         }
-        initProduct();
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', initPayZappData);
 
         gsap.registerPlugin();
         gsap.config({ force3D: true });
 
-        // Split heading text into individual character spans for stagger animation
+        // Split text into characters, handling nested spans recursively
         function splitText(el) {
             const nodes = [...el.childNodes];
             el.innerHTML = '';
             nodes.forEach(node => {
                 if (node.nodeType === Node.TEXT_NODE) {
-                    [...node.textContent].forEach(ch => {
-                        const span = document.createElement('span');
-                        span.className = 'char';
-                        span.innerHTML = ch === ' ' ? '&nbsp;' : ch;
-                        el.appendChild(span);
-                    });
-                } else {
-                    el.appendChild(node);
+                    if (node.textContent.trim().length > 0) {
+                        [...node.textContent].forEach(ch => {
+                            const span = document.createElement('span');
+                            span.className = 'char';
+                            span.innerHTML = ch === ' ' ? '&nbsp;' : ch;
+                            el.appendChild(span);
+                        });
+                    }
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    if (node.tagName === 'BR') {
+                        el.appendChild(node);
+                    } else {
+                        // Recursively split children (like the user-name span)
+                        // Clone the node to avoid modifying the original immediately
+                        const wrapper = node.cloneNode(false); // shallow clone (tag + attributes)
+                        splitText(node); // split the original node's content
+                        // Move split children to the wrapper
+                        while (node.firstChild) {
+                            wrapper.appendChild(node.firstChild);
+                        }
+                        el.appendChild(wrapper);
+                    }
                 }
             });
         }
-        splitText(document.querySelector('.scene-1 h1'));
-        splitText(document.querySelector('.scene-2 h1'));
-        const scene1Chars = gsap.utils.toArray('.scene-1 .char');
-        const scene2Chars = gsap.utils.toArray('.scene-2 .char');
 
-        // Initial state
-        gsap.set(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, scale: 0, z: -1500, filter: 'blur(20px)' });
-        gsap.set('.scene-1 h1', { opacity: 1, scale: 1, z: 0, filter: 'none' });
-        gsap.set(scene1Chars, { opacity: 0, y: 50, filter: 'blur(6px)' });
-        gsap.set(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, scale: 0, z: -1500, filter: 'blur(20px)' });
-        gsap.set('.scene-2 h1', { opacity: 1, scale: 1, z: 0, filter: 'none' });
-        gsap.set(scene2Chars, { opacity: 0, y: 50, filter: 'blur(6px)' });
-        gsap.set('.scene-3 .anim-group', { opacity: 0, scale: 0.5, z: -3000, filter: 'blur(40px)' });
-        gsap.set('.lottie-envelope', { scale: 0.3 });
+        let masterTL; // Global reference
 
-        // Master Timeline
-        const masterTL = gsap.timeline({ paused: true });
+        function initAnimations() {
+            // Split text (now that name is populated)
+            splitText(document.querySelector('.scene-1 h1'));
+            splitText(document.querySelector('.scene-2 h1'));
 
-        // SCENE 1
-        const scene1TL = gsap.timeline();
-        scene1TL
-            .set(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, z: -2000, scale: 0.3, filter: 'blur(40px)' })
-            .set(['.c1', '.c2'], { opacity: 0, z: 0, scale: 1, filter: 'blur(15px)' })
-            .set(scene1Chars, { opacity: 0, y: 50, filter: 'blur(6px)' })
-            // Assets fly-through
-            .to(['.s1-g1', '.s1-g2', '.s1-g3'], { z: 1200, scale: 2, duration: 4.5, ease: 'none', stagger: 0.15 }, 0)
-            .to(['.c1', '.c2'], { opacity: 0.9, filter: 'blur(0px)', duration: 1.2, stagger: 0.2 }, 0.5)
-            .to(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 1, filter: 'blur(0px)', duration: 2.0, ease: 'power2.inOut', stagger: 0.15 }, 0)
-            // Letters stagger in
-            .to(scene1Chars, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.7, stagger: 0.06, ease: 'power3.out' }, 0.4)
-            // Letters stagger out
-            .to(scene1Chars, { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.5, stagger: 0.04, ease: 'power2.in' }, 2.8)
-            // Clouds & assets exit
-            .to(['.c1', '.c2'], { z: 1000, scale: 5, opacity: 0, filter: 'blur(20px)', duration: 1.8, ease: 'power1.in' }, '-=1.8')
-            .to(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, filter: 'blur(30px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8');
+            // Re-select chars including the newly split name chars
+            // We use a specific selector to get chars inside the h1, including those in .user-name
+            const scene1Chars = document.querySelectorAll('.scene-1 h1 .char');
+            const scene2Chars = document.querySelectorAll('.scene-2 h1 .char');
 
-        // SCENE 2
-        const scene2TL = gsap.timeline();
-        scene2TL
-            .set(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, z: -2000, scale: 0.3, filter: 'blur(20px)' })
-            .set(scene2Chars, { opacity: 0, y: 50, filter: 'blur(6px)' })
-            // Assets fly-through
-            .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { z: 1200, scale: 2, duration: 4.5, ease: 'none', stagger: 0.15 }, 0)
-            .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 1, filter: 'blur(0px)', duration: 2.0, ease: 'power2.inOut', stagger: 0.15 }, 0)
-            // Letters stagger in
-            .to(scene2Chars, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, stagger: 0.03, ease: 'power3.out' }, 0.3)
-            // Letters stagger out
-            .to(scene2Chars, { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.5, stagger: 0.02, ease: 'power2.in' }, 2.8)
-            // Assets exit
-            .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, filter: 'blur(30px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8');
+            // Initial state
+            gsap.set(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, scale: 0, z: -1500, filter: 'blur(20px)' });
+            gsap.set('.scene-1 h1', { opacity: 1, scale: 1, z: 0, filter: 'none' });
+            gsap.set(scene1Chars, { opacity: 0, y: 50, filter: 'blur(6px)' });
+            gsap.set(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, scale: 0, z: -1500, filter: 'blur(20px)' });
+            gsap.set('.scene-2 h1', { opacity: 1, scale: 1, z: 0, filter: 'none' });
+            gsap.set(scene2Chars, { opacity: 0, y: 50, filter: 'blur(6px)' });
+            gsap.set('.scene-3 .anim-group', { opacity: 0, scale: 0.5, z: -3000, filter: 'blur(40px)' });
+            gsap.set('.lottie-envelope', { scale: 0.3 });
 
-        // SCENE 3
-        const scene3TL = gsap.timeline();
-        scene3TL.to('.scene-3 .anim-group', { opacity: 1, z: 0, scale: 1, filter: 'blur(0px)', duration: 3.5, ease: 'expo.out' })
-            .to('.lottie-envelope', { scale: 1.89, duration: 3.0, ease: 'expo.out' }, 0)
-            .to('.tap-word', { opacity: 1, filter: 'blur(0px)', duration: 1.5, stagger: 0.3, ease: 'power2.out' }, '-=2.0')
-            .add(() => {
-                gsap.to('.lottie-envelope', { y: "-=20px", duration: 2, repeat: -1, yoyo: true, ease: "sine.inOut", id: "lottieFloat" });
+            // Master Timeline
+            masterTL = gsap.timeline({ paused: true });
+
+            // SCENE 1
+            const scene1TL = gsap.timeline();
+            scene1TL
+                .set(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, z: -2000, scale: 0.3, filter: 'blur(40px)' })
+                .set(['.c1', '.c2'], { opacity: 0, z: 0, scale: 1, filter: 'blur(15px)' })
+                .set(scene1Chars, { opacity: 0, y: 50, filter: 'blur(6px)' })
+                // Assets fly-through
+                .to(['.s1-g1', '.s1-g2', '.s1-g3'], { z: 1200, scale: 2, duration: 4.5, ease: 'none', stagger: 0.15 }, 0)
+                .to(['.c1', '.c2'], { opacity: 0.9, filter: 'blur(0px)', duration: 1.2, stagger: 0.2 }, 0.5)
+                .to(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 1, filter: 'blur(0px)', duration: 2.0, ease: 'power2.inOut', stagger: 0.15 }, 0)
+                // Letters stagger in - NOW INCLUDES NAME
+                .to(scene1Chars, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.7, stagger: 0.06, ease: 'power3.out' }, 0.4)
+                // Letters stagger out - NOW INCLUDES NAME
+                .to(scene1Chars, { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.5, stagger: 0.04, ease: 'power2.in' }, 2.8)
+                // Clouds & assets exit
+                .to(['.c1', '.c2'], { z: 1000, scale: 5, opacity: 0, filter: 'blur(20px)', duration: 1.8, ease: 'power1.in' }, '-=1.8')
+                .to(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, filter: 'blur(30px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8');
+
+            // SCENE 2
+            const scene2TL = gsap.timeline();
+            scene2TL
+                .set(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, z: -2000, scale: 0.3, filter: 'blur(20px)' })
+                .set(scene2Chars, { opacity: 0, y: 50, filter: 'blur(6px)' })
+                // Assets fly-through
+                .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { z: 1200, scale: 2, duration: 4.5, ease: 'none', stagger: 0.15 }, 0)
+                .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 1, filter: 'blur(0px)', duration: 2.0, ease: 'power2.inOut', stagger: 0.15 }, 0)
+                // Letters stagger in
+                .to(scene2Chars, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, stagger: 0.03, ease: 'power3.out' }, 0.3)
+                // Letters stagger out
+                .to(scene2Chars, { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.5, stagger: 0.02, ease: 'power2.in' }, 2.8)
+                // Assets exit
+                .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, filter: 'blur(30px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8');
+
+            // SCENE 3
+            const scene3TL = gsap.timeline();
+            scene3TL.to('.scene-3 .anim-group', { opacity: 1, z: 0, scale: 1, filter: 'blur(0px)', duration: 3.5, ease: 'expo.out' })
+                .to('.lottie-envelope', { scale: 1.89, duration: 3.0, ease: 'expo.out' }, 0)
+                .to('.tap-word', { opacity: 1, filter: 'blur(0px)', duration: 1.5, stagger: 0.3, ease: 'power2.out' }, '-=2.0')
+                .add(() => {
+                    gsap.to('.lottie-envelope', { y: "-=20px", duration: 2, repeat: -1, yoyo: true, ease: "sine.inOut", id: "lottieFloat" });
+                });
+
+            // Add all scenes to master timeline
+            masterTL.add(scene1TL).add(scene2TL, '-=1.5').add(scene3TL, '-=1.2');
+
+            // Initialize Lottie and return a Promise that resolves when it's ready
+            return new Promise((resolve) => {
+                const envelopeAnimation = lottie.loadAnimation({
+                    container: document.getElementById('lottie-envelope'),
+                    renderer: 'svg',
+                    loop: false,
+                    autoplay: false,
+                    path: 'assets/letter.json'
+                });
+
+                // Wait for Lottie to be ready
+                envelopeAnimation.addEventListener('DOMLoaded', () => {
+                    resolve();
+                });
+
+                // Fallback in case Lottie fails or takes too long
+                setTimeout(() => resolve(), 3000);
+
+                // Wire interactions
+                document.querySelector('.scene-3').addEventListener('click', () => {
+                    gsap.killTweensOf('.lottie-envelope', 'y');
+                    envelopeAnimation.play();
+                    gsap.to('.tap-word', { opacity: 0, filter: 'blur(20px)', duration: 0.8, ease: 'power2.inOut' });
+                });
+
+                envelopeAnimation.addEventListener('complete', () => {
+                    gsap.to('.lottie-envelope', { opacity: 0, duration: 0.5, ease: 'power2.out' });
+                    gsap.to('#letter-message', { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.07, ease: 'power1.out' });
+                    gsap.to('#letter-paper', { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.15, ease: 'back.out(1.2)' });
+                    gsap.to('#product-reveal', {
+                        opacity: 1,
+                        duration: 0.8,
+                        delay: 0.5,
+                        ease: 'power1.out'
+                    });
+                    gsap.to(['#cta-button', '#button-fade-overlay'], {
+                        opacity: 1,
+                        pointerEvents: (i, el) => el.id === 'cta-button' ? 'auto' : 'none',
+                        duration: 0.8,
+                        delay: 0.7,
+                        ease: 'power1.out'
+                    });
+                });
             });
+        }
 
-        const envelopeAnimation = lottie.loadAnimation({
-            container: document.getElementById('lottie-envelope'),
-            renderer: 'svg',
-            loop: false,
-            autoplay: false,
-            path: 'assets/letter.json'
-        });
 
-        masterTL.add(scene1TL).add(scene2TL, '-=1.5').add(scene3TL, '-=1.2');
 
-        document.querySelector('.scene-3').addEventListener('click', () => {
-            gsap.killTweensOf('.lottie-envelope', 'y');
-            envelopeAnimation.play();
-            gsap.to('.tap-word', { opacity: 0, filter: 'blur(20px)', duration: 0.8, ease: 'power2.inOut' });
-        });
 
-        envelopeAnimation.addEventListener('complete', () => {
-            gsap.to('.lottie-envelope', { opacity: 0, duration: 0.5, ease: 'power2.out' });
-            gsap.to('#letter-message', { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.07, ease: 'power1.out' });
-            gsap.to('#letter-paper', { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.15, ease: 'back.out(1.2)' });
-            gsap.to('#product-reveal', {
-                opacity: 1,
-                duration: 0.8,
-                delay: 0.5,
-                ease: 'power1.out'
-            });
-            gsap.to(['#cta-button', '#button-fade-overlay'], {
-                opacity: 1,
-                pointerEvents: (i, el) => el.id === 'cta-button' ? 'auto' : 'none',
-                duration: 0.8,
-                delay: 0.7,
-                ease: 'power1.out'
-            });
-        });
 
         // Initialize Heart Product Animation - REMOVED (Replaced with SVG)
 
@@ -916,7 +1189,7 @@
             const size = Math.random() * 15 + 15;
             const colors = ['#F8BBD0', '#E1BEE7', '#FCE4EC', '#F3E5F5', '#FFCDD2'];
             const color = colors[Math.floor(Math.random() * colors.length)];
-            heart.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+            heart.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>`;
             document.body.appendChild(heart);
             gsap.set(heart, { x: x - size / 2, y: y - size / 2, scale: 0, opacity: 0, rotation: Math.random() * 40 - 20, filter: 'blur(10px)' });
             const tl = gsap.timeline({ onComplete: () => heart.remove() });
@@ -941,16 +1214,25 @@
         }
         initializeButtonInteractions();
 
-        // Loader Logic
-        window.addEventListener('load', () => {
-            const loader = document.getElementById('loader-overlay');
-            const minTime = 2500; // 2.5 seconds minimum display
+        // Synchronization State
+        let state = {
+            loaderReady: false,
+            dataReady: false,
+            started: false
+        };
 
-            setTimeout(() => {
+        function tryStartExperience() {
+            if (state.loaderReady && state.dataReady && !state.started) {
+                state.started = true;
+                const loader = document.getElementById('loader-overlay');
+
                 if (loader) {
                     // Fade out loader
                     loader.style.opacity = '0';
                     loader.style.pointerEvents = 'none';
+
+                    // Show back button
+                    gsap.to('#back-button', { opacity: 1, duration: 0.8, delay: 0.5 });
 
                     // Start the experience
                     if (masterTL) masterTL.play();
@@ -960,8 +1242,26 @@
                         loader.style.display = 'none';
                     }, 800);
                 }
+            }
+        }
+
+        // Loader Logic
+        window.addEventListener('load', () => {
+            const minTime = 2500; // 2.5 seconds minimum display
+            setTimeout(() => {
+                state.loaderReady = true;
+                tryStartExperience();
             }, minTime);
         });
+
+        // Initialize Data & Animation (runs via DOMContentLoaded -> initPayZappData)
+        // We need to update initPayZappData to set state.dataReady = true and call tryStartExperience()
+        // I will piggyback on this change to also update initAnimations call site.
+
+        function closeDebugModal() {
+            const modal = document.getElementById('debug-modal');
+            if (modal) modal.style.display = 'none';
+        }
     </script>
 </body>
 
