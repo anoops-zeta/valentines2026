@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#1a1a1a" />
+    <title>Smart Buy - A Letter for You</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=MonteCarlo&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --anim-duration: 4s;
+            --scene-2-delay: 3.5s;
+            --scene-3-delay: 7s;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Instrument Serif", serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        .device-frame {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            background: #000;
+            perspective: 1200px;
+            perspective-origin: 50% 50%;
+        }
+
+        .background-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("assets/background.png") center / cover no-repeat;
+            opacity: 1;
+            z-index: 0;
+        }
+
+        .scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            transform-style: preserve-3d;
+            z-index: 3;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+        }
+
+        .floating-asset {
+            position: absolute;
+            transform-origin: center;
+            opacity: 0;
+            will-change: transform, opacity, filter;
+            backface-visibility: hidden;
+            transform: translateZ(0);
+        }
+
+        .anim-group {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            will-change: transform, opacity, filter;
+            backface-visibility: hidden;
+        }
+
+        h1 {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            transform: translateY(-50%);
+            padding: 0 2rem;
+            margin: 0;
+            text-align: center;
+            color: #0091F9;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 3rem;
+            line-height: 1.2;
+            text-shadow: 0 2px 10px #016ebc8f;
+            white-space: normal;
+            opacity: 0;
+            will-change: transform, opacity, filter;
+            backface-visibility: hidden;
+            perspective: 400px;
+        }
+
+        h1 .char {
+            display: inline-block;
+            will-change: transform, opacity;
+        }
+
+        .scene-2 h1 {
+            text-shadow: none;
+        }
+
+        .scene-2 h1 .char {
+            background: linear-gradient(180deg, #0091F9 0%, #006BB7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .s1-g1 {
+            top: 90px;
+            left: -120px;
+            width: 300px;
+        }
+
+        .s1-g2 {
+            top: 35%;
+            right: -120px;
+            width: 300px;
+        }
+
+        .s1-g3 {
+            bottom: 40px;
+            left: -180px;
+            width: 400px;
+        }
+
+        .s2-g4 {
+            top: 20%;
+            right: -150px;
+            width: 250px;
+        }
+
+        .s2-g5 {
+            bottom: 20px;
+            right: -120px;
+            width: 280px;
+        }
+
+        .s2-g6 {
+            bottom: 5%;
+            left: -100px;
+            width: 200px;
+        }
+
+        .s2-g7 {
+            top: -50px;
+            left: -120px;
+            width: 300px;
+        }
+
+        .cloud {
+            position: absolute;
+            z-index: -2;
+            pointer-events: none;
+            opacity: 0;
+            filter: blur(8px);
+            transform-style: preserve-3d;
+            will-change: transform, opacity, filter;
+            backface-visibility: hidden;
+            transform: translateZ(0);
+        }
+
+        .c1 {
+            bottom: 50px;
+            left: -80px;
+            width: 450px;
+        }
+
+        .c2 {
+            bottom: 100px;
+            right: -80px;
+            width: 400px;
+        }
+
+        .scene-3 {
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .envelope-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 280px;
+            height: 100vh;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .tap-word {
+            position: relative;
+            top: auto;
+            left: auto;
+            transform: none;
+            font-size: 56px;
+            color: #0091F9;
+            margin: 0;
+            opacity: 0;
+            z-index: 5;
+            text-align: center;
+        }
+
+        .lottie-envelope {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 360px;
+            height: 50vh;
+            z-index: 1;
+            transform-origin: center center;
+            pointer-events: auto;
+        }
+
+        .letter-message {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            pointer-events: auto;
+            padding: 60px 20px 140px;
+            opacity: 0;
+            transform: translateY(-100%);
+            filter: blur(10px);
+        }
+
+        .letter-message::-webkit-scrollbar {
+            display: none;
+        }
+
+        .letter-paper {
+            position: relative;
+            width: 100%;
+            margin-top: 20px;
+            z-index: 1;
+            overflow: hidden;
+            border-radius: 24px;
+            /* background-color: #fff; */
+            /* Fallback */
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: scale(0.95) translateY(20px);
+            filter: blur(10px);
+            /* box-shadow: 0 15px 45px rgba(0, 0, 0, 0.1); */
+        }
+
+        .letter-message img.letter-bg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            object-fit: cover;
+            object-position: top;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .letter-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 40px 32px 32px;
+            text-align: left;
+            color: #983A68;
+            font-family: 'Source Serif 4', serif;
+        }
+
+        .message-body {
+            font-size: 14px;
+            line-height: 32px;
+            background-image: linear-gradient(rgba(213, 132, 162, 0.15) 1px, transparent 1px);
+            background-size: 100% 32px;
+            background-position: 0 28px;
+        }
+
+        .message-body p {
+            margin: 0;
+            margin-bottom: 32px;
+        }
+
+        .message-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .pixel-logo {
+            display: block;
+            margin: 15px auto;
+            width: 300px;
+            height: auto;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .letter-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+            margin-bottom: 80px;
+        }
+
+        .footer-prefix {
+            font-family: "Source Serif 4", serif;
+            color: #D584A2;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .footer-name {
+            font-family: "MonteCarlo", cursive;
+            color: #983A68;
+            font-size: 32px;
+            line-height: 1;
+        }
+
+        .highlight {
+            font-weight: 900;
+            color: #7A2B53;
+        }
+
+        .serif {
+            font-family: "Instrument Serif", serif;
+            font-style: italic;
+        }
+
+        .letter-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .my-dear {
+            font-family: "Playfair Display", serif;
+            color: #D584A2;
+            font-size: 16px;
+            margin-bottom: -5px;
+        }
+
+        .name-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .cursive-name {
+            font-family: "MonteCarlo", cursive;
+            color: #983A68;
+            font-size: 36px;
+            line-height: 1;
+        }
+
+        .intro-heart {
+            color: #FFC7F2;
+            font-size: 18px;
+            filter: blur(0.5px);
+            -webkit-filter: blur(0.5px);
+            opacity: 0.8;
+            margin-top: -10px;
+        }
+
+        .product-reveal {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            z-index: 1000;
+        }
+
+        .lottie-heart-product {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 220px;
+            height: 220px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .pixel-logo-reveal {
+            position: relative;
+            z-index: 2;
+            width: 140px;
+            height: auto;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        @supports (-webkit-touch-callout: none) {
+
+            .scene,
+            .anim-group,
+            .floating-asset,
+            h1 {
+                -webkit-backface-visibility: hidden;
+                backface-visibility: hidden;
+                -webkit-transform-style: preserve-3d;
+                transform-style: preserve-3d;
+            }
+        }
+
+        .cta-button {
+            position: fixed;
+            bottom: 32px;
+            left: 32px;
+            right: 32px;
+            background-color: #1D86FF;
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 14px;
+            font-family: "Inter", sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 1001;
+            /* box-shadow: 0 10px 30px rgba(45, 27, 78, 0.3); */
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .cta-button:active {
+            transform: scale(0.96);
+            background-color: #971D54;
+        }
+
+        .heart-particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2000;
+            user-select: none;
+            filter: blur(8px);
+        }
+
+        .button-fade-overlay {
+            display: none;
+            position: sticky;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            margin-top: -120px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 100%);
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Loader Styles */
+        #loader-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #d3efff 0%, #E1F5FE 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.8s ease-out;
+            pointer-events: auto;
+        }
+
+        .loader-heart {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            animation: heartPulse 1.2s infinite ease-in-out;
+            margin-bottom: 30px;
+            background: none;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .loader-heart svg {
+            width: 100%;
+            height: 100%;
+            filter: blur(3px);
+            /* Blur effect requested */
+            fill: #ffabeb;
+            /* Base color */
+            overflow: visible;
+            /* Allow glow/blur to extend */
+        }
+
+        .loader-heart::before,
+        .loader-heart::after {
+            display: none;
+            /* Remove CSS pseudo-elements */
+        }
+
+        @keyframes heartPulse {
+            0% {
+                transform: scale(0.9);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+                filter: drop-shadow(0 0 15px rgba(255, 171, 235, 0.8));
+            }
+
+            100% {
+                transform: scale(0.9);
+                opacity: 0.8;
+            }
+        }
+
+        .loader-text {
+            color: #0091F9;
+            font-family: "Instrument Serif", serif;
+            font-style: italic;
+            font-size: 24px;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInText 1.5s ease-out forwards 0.3s;
+            text-shadow: 0 2px 10px rgba(0, 145, 249, 0.2);
+            padding: 0 20px;
+        }
+
+        .letter-heart-pulse {
+            filter: blur(12px);
+            opacity: 0.5;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 240px;
+            height: 240px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes fadeInText {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="device-frame" id="app">
+        <!-- Loader Screen -->
+        <div id="loader-overlay">
+            <div class="loader-heart">
+                <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M16,28.261c-0.001-0.001-0.002-0.001-0.003-0.002C5.3,18.067,3.18,15.65,3.12,11.85c-0.05-3.15,2.44-5.79,5.59-5.85c2.3-0.04,4.41,1.21,5.32,2.83c0.01,0.02,0.02,0.03,0.04,0.05l1.93,2.44l1.93-2.44c0.02-0.02,0.03-0.03,0.04-0.05c0.91-1.62,3.02-2.87,5.32-2.83c3.15,0.06,5.64,2.7,5.59,5.85c-0.06,3.8-2.18,6.21-12.87,16.41C16.002,28.26,16.001,28.261,16,28.261z" />
+                </svg>
+            </div>
+            <div class="loader-text">finding the perfect<br>match for you</div>
+        </div>
+        <div class="background-wrapper"></div>
+
+        <!-- Scene 1 -->
+        <div class="scene scene-1">
+            <div class="anim-group">
+                <h1>Hi<br>Anoop</h1>
+                <img src="assets/g1.png" class="floating-asset s1-g1">
+                <img src="assets/g2.png" class="floating-asset s1-g2">
+                <img src="assets/g3.png" class="floating-asset s1-g3">
+                <img src="assets/c1.png" class="cloud c1">
+                <img src="assets/c2.png" class="cloud c2">
+            </div>
+        </div>
+
+        <!-- Scene 2 -->
+        <div class="scene scene-2">
+            <div class="anim-group">
+                <h1>A letter from your<br>secret admirer</h1>
+                <img src="assets/g4.png" class="floating-asset s2-g4">
+                <img src="assets/g5.png" class="floating-asset s2-g5">
+                <img src="assets/g6.png" class="floating-asset s2-g6">
+                <img src="assets/g7.png" class="floating-asset s2-g7">
+            </div>
+        </div>
+
+        <!-- Scene 3 -->
+        <div class="scene scene-3">
+            <div class="anim-group">
+                <div class="envelope-container">
+                    <h1 class="tap-word tap">Tap</h1>
+                    <div id="lottie-envelope" class="lottie-envelope"></div>
+                    <h1 class="tap-word to-open">to open</h1>
+                </div>
+                <!-- Letter Message (Static Content) -->
+                <div class="letter-message" id="letter-message">
+                    <div class="letter-paper" id="letter-paper">
+                        <img src="assets/Letter.svg" alt="Letter Background" class="letter-bg">
+                        <div class="letter-content" id="letter-content">
+                            <div class="letter-header">
+                                <span class="my-dear">My dear,</span>
+                                <div class="name-container">
+                                    <span class="intro-heart">♥</span>
+                                    <span class="cursive-name">Anoop</span>
+                                    <span class="intro-heart">♥</span>
+                                </div>
+                            </div>
+                            <!-- Smart Buy (default) -->
+                            <div class="message-body" data-product="smartbuy" style="display: none;">
+                                <p>
+                                    Discover the joy of <span class="highlight">Smart Buy</span>. <br>
+                                    Great deals on your favorite brands. <br>
+                                </p>
+                                <p>
+                                    Shop smart and save more <br>
+                                    on every purchase you make.
+                                </p>
+                            </div>
+
+                            <!-- Pixel -->
+                            <div class="message-body" data-product="pixel" style="display: none;">
+                                <p>
+                                    Say hello to your new <span class="highlight">Pixel Credit Card</span>. <br>
+                                    A card designed just for you. <br>
+                                </p>
+                                <p>
+                                    Enjoy exclusive rewards <br>
+                                    on every swipe you make.
+                                </p>
+                            </div>
+
+                            <!-- Smart EMI -->
+                            <div class="message-body" data-product="semi" style="display: none;">
+                                <p>
+                                    Convert your purchases to <span class="highlight">Smart EMI</span>. <br>
+                                    Easy installments, zero hassle. <br>
+                                </p>
+                                <p>
+                                    Flexible payments that fit <br>
+                                    your monthly budget.
+                                </p>
+                            </div>
+
+                            <!-- Limit Enhancement -->
+                            <div class="message-body" data-product="le" style="display: none;">
+                                <p>
+                                    Great news! Your <span class="highlight">Credit Limit</span> <br>
+                                    has been enhanced. <br>
+                                </p>
+                                <p>
+                                    Unlock more spending power <br>
+                                    and enjoy greater flexibility.
+                                </p>
+                            </div>
+
+                            <!-- Product Reveal (shared, image updated by JS) -->
+                            <div class="product-reveal" id="product-reveal">
+                                <!-- Centering wrapper (not animated) -->
+                                <div class="letter-heart-pulse">
+                                    <!-- Animated heart (only pulsates, no positioning) -->
+                                    <div class="loader-heart" style="width: 100%; height: 100%; margin: 0;">
+                                        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M16,28.261c-0.001-0.001-0.002-0.001-0.003-0.002C5.3,18.067,3.18,15.65,3.12,11.85c-0.05-3.15,2.44-5.79,5.59-5.85c2.3-0.04,4.41,1.21,5.32,2.83c0.01,0.02,0.02,0.03,0.04,0.05l1.93,2.44l1.93-2.44c0.02-0.02,0.03-0.03,0.04-0.05c0.91-1.62,3.02-2.87,5.32-2.83c3.15,0.06,5.64,2.7,5.59,5.85c-0.06,3.8-2.18,6.21-12.87,16.41C16.002,28.26,16.001,28.261,16,28.261z" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <img src="assets/smartbuy.png" class="pixel-logo-reveal" alt="Product"
+                                    style="position: relative; z-index: 2;">
+                            </div>
+                            <div class="letter-footer">
+                                <span class="footer-prefix">- With care and love,</span>
+                                <span class="footer-name">SmartBuy</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="button-fade-overlay" id="button-fade-overlay"></div>
+                    <button class="cta-button" id="cta-button">Meet SmartBuy</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Lottie Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script>
+        // ===== Product Switching Logic =====
+        const PRODUCTS = {
+            pixel: { image: 'assets/pixel.png', footer: 'Pixel Credit Card', cta: 'Meet Pixel', ctaLink: '#' },
+            smartbuy: { image: 'assets/smartbuy.png', footer: 'SmartBuy', cta: 'Meet SmartBuy', ctaLink: '#' },
+            semi: { image: 'assets/semi.png', footer: 'Smart EMI', cta: 'Convert to Smart EMI', ctaLink: '#' },
+            le: { image: 'assets/limit.png', footer: 'Limit Enhancement', cta: 'Upgrade Credit Limit', ctaLink: '#' }
+        };
+
+        function initProduct() {
+            const params = new URLSearchParams(window.location.search);
+            const productId = params.get('product') || 'smartbuy';
+            const config = PRODUCTS[productId] || PRODUCTS['smartbuy'];
+
+            // Show matching message-body, hide others
+            document.querySelectorAll('.message-body[data-product]').forEach(el => {
+                el.style.display = el.dataset.product === productId ? '' : 'none';
+            });
+
+            // Update product image
+            const productImg = document.querySelector('.pixel-logo-reveal');
+            if (productImg) productImg.src = config.image;
+
+            // Update footer name
+            const footerName = document.querySelector('.footer-name');
+            if (footerName) footerName.textContent = config.footer;
+
+            // Update CTA button
+            const ctaBtn = document.getElementById('cta-button');
+            if (ctaBtn) {
+                ctaBtn.textContent = config.cta;
+                if (config.ctaLink && config.ctaLink !== '#') {
+                    ctaBtn.onclick = () => window.location.href = config.ctaLink;
+                }
+            }
+        }
+        initProduct();
+
+        gsap.registerPlugin();
+        gsap.config({ force3D: true });
+
+        // Split heading text into individual character spans for stagger animation
+        function splitText(el) {
+            const nodes = [...el.childNodes];
+            el.innerHTML = '';
+            nodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    [...node.textContent].forEach(ch => {
+                        const span = document.createElement('span');
+                        span.className = 'char';
+                        span.innerHTML = ch === ' ' ? '&nbsp;' : ch;
+                        el.appendChild(span);
+                    });
+                } else {
+                    el.appendChild(node);
+                }
+            });
+        }
+        splitText(document.querySelector('.scene-1 h1'));
+        splitText(document.querySelector('.scene-2 h1'));
+        const scene1Chars = gsap.utils.toArray('.scene-1 .char');
+        const scene2Chars = gsap.utils.toArray('.scene-2 .char');
+
+        // Initial state
+        gsap.set(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, scale: 0, z: -1500, filter: 'blur(20px)' });
+        gsap.set('.scene-1 h1', { opacity: 1, scale: 1, z: 0, filter: 'none' });
+        gsap.set(scene1Chars, { opacity: 0, y: 50, filter: 'blur(6px)' });
+        gsap.set(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, scale: 0, z: -1500, filter: 'blur(20px)' });
+        gsap.set('.scene-2 h1', { opacity: 1, scale: 1, z: 0, filter: 'none' });
+        gsap.set(scene2Chars, { opacity: 0, y: 50, filter: 'blur(6px)' });
+        gsap.set('.scene-3 .anim-group', { opacity: 0, scale: 0.5, z: -3000, filter: 'blur(40px)' });
+        gsap.set('.lottie-envelope', { scale: 0.3 });
+
+        // Master Timeline
+        const masterTL = gsap.timeline({ paused: true });
+
+        // SCENE 1
+        const scene1TL = gsap.timeline();
+        scene1TL
+            .set(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, z: -2000, scale: 0.3, filter: 'blur(40px)' })
+            .set(['.c1', '.c2'], { opacity: 0, z: 0, scale: 1, filter: 'blur(15px)' })
+            .set(scene1Chars, { opacity: 0, y: 50, filter: 'blur(6px)' })
+            // Assets fly-through
+            .to(['.s1-g1', '.s1-g2', '.s1-g3'], { z: 1200, scale: 2, duration: 4.5, ease: 'none', stagger: 0.15 }, 0)
+            .to(['.c1', '.c2'], { opacity: 0.9, filter: 'blur(0px)', duration: 1.2, stagger: 0.2 }, 0.5)
+            .to(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 1, filter: 'blur(0px)', duration: 2.0, ease: 'power2.inOut', stagger: 0.15 }, 0)
+            // Letters stagger in
+            .to(scene1Chars, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.7, stagger: 0.06, ease: 'power3.out' }, 0.4)
+            // Letters stagger out
+            .to(scene1Chars, { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.5, stagger: 0.04, ease: 'power2.in' }, 2.8)
+            // Clouds & assets exit
+            .to(['.c1', '.c2'], { z: 1000, scale: 5, opacity: 0, filter: 'blur(20px)', duration: 1.8, ease: 'power1.in' }, '-=1.8')
+            .to(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, filter: 'blur(30px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8');
+
+        // SCENE 2
+        const scene2TL = gsap.timeline();
+        scene2TL
+            .set(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, z: -2000, scale: 0.3, filter: 'blur(20px)' })
+            .set(scene2Chars, { opacity: 0, y: 50, filter: 'blur(6px)' })
+            // Assets fly-through
+            .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { z: 1200, scale: 2, duration: 4.5, ease: 'none', stagger: 0.15 }, 0)
+            .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 1, filter: 'blur(0px)', duration: 2.0, ease: 'power2.inOut', stagger: 0.15 }, 0)
+            // Letters stagger in
+            .to(scene2Chars, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, stagger: 0.03, ease: 'power3.out' }, 0.3)
+            // Letters stagger out
+            .to(scene2Chars, { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.5, stagger: 0.02, ease: 'power2.in' }, 2.8)
+            // Assets exit
+            .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, filter: 'blur(30px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8');
+
+        // SCENE 3
+        const scene3TL = gsap.timeline();
+        scene3TL.to('.scene-3 .anim-group', { opacity: 1, z: 0, scale: 1, filter: 'blur(0px)', duration: 3.5, ease: 'expo.out' })
+            .to('.lottie-envelope', { scale: 1.89, duration: 3.0, ease: 'expo.out' }, 0)
+            .to('.tap-word', { opacity: 1, filter: 'blur(0px)', duration: 1.5, stagger: 0.3, ease: 'power2.out' }, '-=2.0')
+            .add(() => {
+                gsap.to('.lottie-envelope', { y: "-=20px", duration: 2, repeat: -1, yoyo: true, ease: "sine.inOut", id: "lottieFloat" });
+            });
+
+        const envelopeAnimation = lottie.loadAnimation({
+            container: document.getElementById('lottie-envelope'),
+            renderer: 'svg',
+            loop: false,
+            autoplay: false,
+            path: 'assets/letter.json'
+        });
+
+        masterTL.add(scene1TL).add(scene2TL, '-=1.5').add(scene3TL, '-=1.2');
+
+        document.querySelector('.scene-3').addEventListener('click', () => {
+            gsap.killTweensOf('.lottie-envelope', 'y');
+            envelopeAnimation.play();
+            gsap.to('.tap-word', { opacity: 0, filter: 'blur(20px)', duration: 0.8, ease: 'power2.inOut' });
+        });
+
+        envelopeAnimation.addEventListener('complete', () => {
+            gsap.to('.lottie-envelope', { opacity: 0, duration: 0.5, ease: 'power2.out' });
+            gsap.to('#letter-message', { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.07, ease: 'power1.out' });
+            gsap.to('#letter-paper', { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.15, ease: 'back.out(1.2)' });
+            gsap.to('#product-reveal', {
+                opacity: 1,
+                duration: 0.8,
+                delay: 0.5,
+                ease: 'power1.out'
+            });
+            gsap.to(['#cta-button', '#button-fade-overlay'], {
+                opacity: 1,
+                pointerEvents: (i, el) => el.id === 'cta-button' ? 'auto' : 'none',
+                duration: 0.8,
+                delay: 0.7,
+                ease: 'power1.out'
+            });
+        });
+
+        // Initialize Heart Product Animation - REMOVED (Replaced with SVG)
+
+        // Heart Flurry Logic
+        function createHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            const size = Math.random() * 15 + 15;
+            const colors = ['#F8BBD0', '#E1BEE7', '#FCE4EC', '#F3E5F5', '#FFCDD2'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            heart.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+            document.body.appendChild(heart);
+            gsap.set(heart, { x: x - size / 2, y: y - size / 2, scale: 0, opacity: 0, rotation: Math.random() * 40 - 20, filter: 'blur(10px)' });
+            const tl = gsap.timeline({ onComplete: () => heart.remove() });
+            tl.to(heart, { opacity: 0.8, scale: Math.random() * 0.8 + 1.2, filter: 'blur(0px)', duration: 0.4, ease: "back.out(1.7)" })
+                .to(heart, { y: y - 200 - Math.random() * 150, x: x + (Math.random() - 0.5) * 200, rotation: Math.random() * 180 - 90, duration: 2 + Math.random(), ease: "power1.out" }, 0)
+                .to(heart, { opacity: 0, scale: 0, duration: 1.2, ease: "power2.in" }, "-=1.2");
+        }
+
+        function initializeButtonInteractions() {
+            const ctaBtn = document.getElementById('cta-button');
+            if (!ctaBtn) return;
+            ctaBtn.addEventListener('click', (e) => {
+                const rect = ctaBtn.getBoundingClientRect();
+                const leftX = rect.left + 15;
+                const rightX = rect.right - 15;
+                const centerY = rect.top + rect.height / 2;
+                for (let i = 0; i < 25; i++) {
+                    setTimeout(() => { createHeart(leftX, centerY); createHeart(rightX, centerY); }, i * 35 + Math.random() * 40);
+                }
+                gsap.to(ctaBtn, { scale: 0.96, duration: 0.1, yoyo: true, repeat: 1 });
+            });
+        }
+        initializeButtonInteractions();
+
+        // Loader Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader-overlay');
+            const minTime = 2500; // 2.5 seconds minimum display
+
+            setTimeout(() => {
+                if (loader) {
+                    // Fade out loader
+                    loader.style.opacity = '0';
+                    loader.style.pointerEvents = 'none';
+
+                    // Start the experience
+                    if (masterTL) masterTL.play();
+
+                    // Remove from DOM after fade
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 800);
+                }
+            }, minTime);
+        });
+    </script>
+</body>
+
+</html>
