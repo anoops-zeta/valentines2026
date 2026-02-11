@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=MonteCarlo&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@600&family=MonteCarlo&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap"
         rel="stylesheet">
     <style>
         :root {
@@ -173,8 +173,8 @@
         }
 
         .s2-g7 {
-            top: -50px;
-            left: -120px;
+            top: -40px;
+            left: -80px;
             width: 300px;
         }
 
@@ -216,7 +216,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 280px;
+            gap: 220px;
             height: 100vh;
             width: 100%;
             pointer-events: none;
@@ -237,13 +237,14 @@
 
         .lottie-envelope {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 360px;
-            height: 50vh;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            margin-top: -20px;
+            /* Visual centering adjustment */
             z-index: 1;
-            transform-origin: center center;
+            transform: none;
             pointer-events: auto;
         }
 
@@ -253,16 +254,16 @@
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            overflow-y: auto;
+            z-index: 9990;
+            display: block;
+            overflow-y: scroll;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
             scrollbar-width: none;
             -ms-overflow-style: none;
             pointer-events: auto;
-            padding: 60px 20px 140px;
+            padding: calc(env(safe-area-inset-top) + 64px) 20px;
+            overscroll-behavior: contain;
             opacity: 0;
             transform: translateY(-100%);
             filter: blur(10px);
@@ -275,7 +276,8 @@
         .letter-paper {
             position: relative;
             width: 100%;
-            margin-top: 20px;
+            max-width: 600px;
+            margin: 0 auto;
             z-index: 1;
             overflow: hidden;
             border-radius: 24px;
@@ -295,7 +297,7 @@
             position: absolute;
             top: 0;
             left: 0;
-            object-fit: cover;
+            object-fit: contain;
             object-position: top;
             z-index: 1;
             pointer-events: none;
@@ -312,11 +314,11 @@
         }
 
         .message-body {
-            font-size: 14px;
-            line-height: 32px;
+            font-size: 1.1rem;
+            line-height: 180%;
             background-image: linear-gradient(rgba(213, 132, 162, 0.15) 1px, transparent 1px);
-            background-size: 100% 32px;
-            background-position: 0 28px;
+            background-size: 100% 2rem;
+            background-position: 0 1.8rem;
         }
 
         .message-body p {
@@ -348,19 +350,19 @@
         .footer-prefix {
             font-family: "Source Serif 4", serif;
             color: #D584A2;
-            font-size: 14px;
+            font-size: 1.1rem;
             margin-bottom: 5px;
         }
 
         .footer-name {
             font-family: "MonteCarlo", cursive;
             color: #983A68;
-            font-size: 32px;
-            line-height: 1;
+            font-size: 2.0rem;
+            line-height: 110%;
         }
 
         .highlight {
-            font-weight: 900;
+            font-weight: 700;
             color: #7A2B53;
         }
 
@@ -380,7 +382,7 @@
         .my-dear {
             font-family: "Playfair Display", serif;
             color: #D584A2;
-            font-size: 16px;
+            font-size: 1.2rem;
             margin-bottom: -5px;
         }
 
@@ -394,8 +396,8 @@
         .cursive-name {
             font-family: "MonteCarlo", cursive;
             color: #983A68;
-            font-size: 36px;
-            line-height: 1;
+            font-size: 2.8rem;
+            line-height: 110%;
         }
 
         .intro-heart {
@@ -411,7 +413,7 @@
             position: relative;
             width: 100%;
             height: 180px;
-            margin: 0 auto;
+            margin: 32px auto 0px auto;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -473,9 +475,9 @@
             border-radius: 14px;
             font-family: "Inter", sans-serif;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 1rem;
             cursor: pointer;
-            z-index: 1001;
+            z-index: 10001;
             /* box-shadow: 0 10px 30px rgba(45, 27, 78, 0.3); */
             transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s;
             -webkit-tap-highlight-color: transparent;
@@ -487,7 +489,6 @@
 
         .cta-button:active {
             transform: scale(0.96);
-            background-color: #971D54;
         }
 
         .heart-particle {
@@ -500,14 +501,14 @@
 
         .button-fade-overlay {
             display: none;
-            position: sticky;
+            position: fixed;
             bottom: 0;
             left: 0;
             width: 100%;
             height: 120px;
             margin-top: -120px;
             background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 100%);
-            z-index: 1000;
+            z-index: 10000;
             pointer-events: none;
             opacity: 0;
             transition: opacity 0.8s ease;
@@ -581,7 +582,7 @@
             color: #0091F9;
             font-family: "Instrument Serif", serif;
             font-style: italic;
-            font-size: 24px;
+            font-size: 2.0rem;
             text-align: center;
             opacity: 0;
             animation: fadeInText 1.5s ease-out forwards 0.3s;
@@ -604,28 +605,23 @@
 
         .back-button {
             position: fixed;
-            top: calc(env(safe-area-inset-top) + 20px);
+            top: calc(env(safe-area-inset-top) + 16px);
             left: 20px;
             width: 40px;
             height: 40px;
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 9998;
             cursor: pointer;
-            border: 1px solid rgba(255, 255, 255, 0.3);
             opacity: 0;
             transition: opacity 0.5s ease;
         }
 
         .back-button svg {
-            width: 20px;
-            height: 20px;
-            fill: white;
+            width: 28px;
+            height: 28px;
+            fill: #444;
         }
 
         /* Debug Modal Styles */
@@ -709,7 +705,7 @@
                         d="M16,28.261c-0.001-0.001-0.002-0.001-0.003-0.002C5.3,18.067,3.18,15.65,3.12,11.85c-0.05-3.15,2.44-5.79,5.59-5.85c2.3-0.04,4.41,1.21,5.32,2.83c0.01,0.02,0.02,0.03,0.04,0.05l1.93,2.44l1.93-2.44c0.02-0.02,0.03-0.03,0.04-0.05c0.91-1.62,3.02-2.87,5.32-2.83c3.15,0.06,5.64,2.7,5.59,5.85c-0.06,3.8-2.18,6.21-12.87,16.41C16.002,28.26,16.001,28.261,16,28.261z" />
                 </svg>
             </div>
-            <div class="loader-text">finding the perfect<br>match for you</div>
+            <div class="loader-text">finding a perfect<br>match for you</div>
         </div>
         <div class="back-button" id="back-button">
             <svg viewBox="0 0 24 24">
@@ -721,22 +717,19 @@
         <!-- Scene 1 -->
         <div class="scene scene-1">
             <div class="anim-group">
-                <<<<<<< HEAD <h1 id="greeting-text">Hi<br><span class="user-name">Anoop</span></h1>
-                    =======
-                    <h1>Hi<br>Aditya</h1>
-                    >>>>>>> e9dbad3c9a30fce0c733dfb6afcfb980041cf2eb
-                    <img src="assets/g1.png" class="floating-asset s1-g1">
-                    <img src="assets/g2.png" class="floating-asset s1-g2">
-                    <img src="assets/g3.png" class="floating-asset s1-g3">
-                    <img src="assets/c1.png" class="cloud c1">
-                    <img src="assets/c2.png" class="cloud c2">
+                <h1 id="greeting-text">Hi<br><span class="user-name">Anoop</span></h1>
+                <img src="assets/g1.png" class="floating-asset s1-g1">
+                <img src="assets/g2.png" class="floating-asset s1-g2">
+                <img src="assets/g3.png" class="floating-asset s1-g3">
+                <img src="assets/c1.png" class="cloud c1">
+                <img src="assets/c2.png" class="cloud c2">
             </div>
         </div>
 
         <!-- Scene 2 -->
         <div class="scene scene-2">
             <div class="anim-group">
-                <h1>A letter from your<br>secret admirer</h1>
+                <h1>Here's a letter<br>just for you</h1>
                 <img src="assets/g4.png" class="floating-asset s2-g4">
                 <img src="assets/g5.png" class="floating-asset s2-g5">
                 <img src="assets/g6.png" class="floating-asset s2-g6">
@@ -752,95 +745,107 @@
                     <div id="lottie-envelope" class="lottie-envelope"></div>
                     <h1 class="tap-word to-open">to open</h1>
                 </div>
-                <!-- Letter Message (Static Content) -->
-                <div class="letter-message" id="letter-message">
-                    <div class="letter-paper" id="letter-paper">
-                        <img src="assets/Letter.svg" alt="Letter Background" class="letter-bg">
-                        <div class="letter-content" id="letter-content">
-                            <div class="letter-header">
-                                <span class="my-dear">My dear,</span>
-                                <div class="name-container">
-                                    <span class="intro-heart">♥</span>
-                                    <span class="cursive-name user-name">Anoop</span>
-                                    <span class="intro-heart">♥</span>
-                                </div>
-                            </div>
-                            <!-- Smart Buy (default) -->
-                            <div class="message-body" data-product="smartbuy" style="display: none;">
-                                <p>
-                                    Discover the joy of <span class="highlight">Smart Buy</span>. <br>
-                                    Great deals on your favorite brands. <br>
-                                </p>
-                                <p>
-                                    Shop smart and save more <br>
-                                    on every purchase you make.
-                                </p>
-                            </div>
-
-                            <!-- Pixel -->
-                            <div class="message-body" data-product="pixel" style="display: none;">
-                                <p>
-                                    Say hello to your new <span class="highlight">Pixel Credit Card</span>. <br>
-                                    A card designed just for you. <br>
-                                </p>
-                                <p>
-                                    Enjoy exclusive rewards <br>
-                                    on every swipe you make.
-                                </p>
-                            </div>
-
-                            <!-- Smart EMI -->
-                            <div class="message-body" data-product="semi" style="display: none;">
-                                <p>
-                                    Convert your purchases to <span class="highlight">Smart EMI</span>. <br>
-                                    Easy installments, zero hassle. <br>
-                                </p>
-                                <p>
-                                    Flexible payments that fit <br>
-                                    your monthly budget.
-                                </p>
-                            </div>
-
-                            <!-- Limit Enhancement -->
-                            <div class="message-body" data-product="le" style="display: none;">
-                                <p>
-                                    Great news! Your <span class="highlight">Credit Limit</span> <br>
-                                    has been enhanced. <br>
-                                </p>
-                                <p>
-                                    Unlock more spending power <br>
-                                    and enjoy greater flexibility.
-                                </p>
-                            </div>
-
-                            <!-- Product Reveal (shared, image updated by JS) -->
-                            <div class="product-reveal" id="product-reveal">
-                                <!-- Centering wrapper (not animated) -->
-                                <div class="letter-heart-pulse">
-                                    <!-- Animated heart (only pulsates, no positioning) -->
-                                    <div class="loader-heart" style="width: 100%; height: 100%; margin: 0;">
-                                        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M16,28.261c-0.001-0.001-0.002-0.001-0.003-0.002C5.3,18.067,3.18,15.65,3.12,11.85c-0.05-3.15,2.44-5.79,5.59-5.85c2.3-0.04,4.41,1.21,5.32,2.83c0.01,0.02,0.02,0.03,0.04,0.05l1.93,2.44l1.93-2.44c0.02-0.02,0.03-0.03,0.04-0.05c0.91-1.62,3.02-2.87,5.32-2.83c3.15,0.06,5.64,2.7,5.59,5.85c-0.06,3.8-2.18,6.21-12.87,16.41C16.002,28.26,16.001,28.261,16,28.261z" />
-                                        </svg>
-                                    </div>
-                                </div>
-                                <img src="assets/smartbuy.png" class="pixel-logo-reveal" alt="Product"
-                                    style="position: relative; z-index: 2;">
-                            </div>
-                            <div class="letter-footer">
-                                <span class="footer-prefix">- With care and love,</span>
-                                <span class="footer-name">SmartBuy</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="button-fade-overlay" id="button-fade-overlay"></div>
-                    <button class="cta-button" id="cta-button">Meet SmartBuy</button>
-                </div>
             </div>
         </div>
 
+        <!-- Letter Message (Static Content) -->
+        <div class="letter-message" id="letter-message">
+            <div class="letter-paper" id="letter-paper">
+                <img src="assets/Letter.png" alt="Letter Background" class="letter-bg">
+                <div class="letter-content" id="letter-content">
+                    <div class="letter-header">
+                        <span class="my-dear">My dear,</span>
+                        <div class="name-container">
+                            <span class="intro-heart">♥</span>
+                            <span class="cursive-name user-name">Anoop</span>
+                            <span class="intro-heart">♥</span>
+                        </div>
+                    </div>
+                    <!-- Smart Buy (default) -->
+                    <div class="message-body" data-product="smartbuy" style="display: none;">
+                        <p>
+                            Turn your travel and brand <br>
+                            spends into big savings.
+                        </p>
+                        <p>
+                            With SmartBuy, enjoy <span class="highlight">up to 10% <br>
+                                cashback</span> and <span class="highlight">10x rewards</span> on flights, <br>
+                            hotels, and vouchers. Smarter <br>
+                            rewards for your lifestyle.
+                        </p>
+                    </div>
+
+                    <!-- Pixel -->
+                    <div class="message-body" data-product="pixel" style="display: none;">
+                        <p id="pixel-intro-text">
+                            You’ve already earned <span class="highlight">₹<span class="total-cashback">0</span></span>
+                            <br>
+                            on PayZapp!
+                        </p>
+                        <p>
+                            Now, level up with a Pixel Credit Card. <br>
+                            Get <span class="highlight">3% cashback</span> on daily <br>
+                            spends and boost your yearly <br>
+                            savings by up to <span class="highlight">₹7,000.</span>
+                        </p>
+                    </div>
+
+                    <!-- Smart EMI -->
+                    <div class="message-body" data-product="semi" style="display: none;">
+                        <p>
+                            Your spends at <span class="highlight"><span class="merchant-name">Merchant</span></span>
+                            <br>
+                            don't have to strain your budget.
+                        </p>
+                        <p>
+                            Convert them into Smart EMIs to <br>
+                            spread your payments comfortably <br>
+                            and keep your cash flow in control.
+                        </p>
+                    </div>
+
+                    <!-- Limit Enhancement -->
+                    <div class="message-body" data-product="le" style="display: none;">
+                        <p>
+                            You're making the most of your <br>
+                            credit card - you <span class="highlight">nearly hit your <br>
+                                credit limit</span> last month!
+                        </p>
+                        <p>
+                            This Valentine’s Day, give yourself <br>
+                            more room to celebrate with a credit <br>
+                            card limit upgrade. More freedom <br>
+                            for your plans and your lifestyle.
+                        </p>
+                    </div>
+
+                    <!-- Product Reveal (shared, image updated by JS) -->
+                    <div class="product-reveal" id="product-reveal">
+                        <!-- Centering wrapper (not animated) -->
+                        <div class="letter-heart-pulse">
+                            <!-- Animated heart (only pulsates, no positioning) -->
+                            <div class="loader-heart" style="width: 100%; height: 100%; margin: 0;">
+                                <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M16,28.261c-0.001-0.001-0.002-0.001-0.003-0.002C5.3,18.067,3.18,15.65,3.12,11.85c-0.05-3.15,2.44-5.79,5.59-5.85c2.3-0.04,4.41,1.21,5.32,2.83c0.01,0.02,0.02,0.03,0.04,0.05l1.93,2.44l1.93-2.44c0.02-0.02,0.03-0.03,0.04-0.05c0.91-1.62,3.02-2.87,5.32-2.83c3.15,0.06,5.64,2.7,5.59,5.85c-0.06,3.8-2.18,6.21-12.87,16.41C16.002,28.26,16.001,28.261,16,28.261z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <img src="assets/smartbuy.png" class="pixel-logo-reveal" alt="Product"
+                            style="position: relative; z-index: 2;">
+                    </div>
+                    <div class="letter-footer">
+                        <span class="footer-prefix">- With care and love,</span>
+                        <span class="footer-name">SmartBuy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="button-fade-overlay" id="button-fade-overlay"></div>
+        <button class="cta-button" id="cta-button">Meet SmartBuy</button>
     </div>
+
+
 
     <!-- Lottie Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
@@ -859,7 +864,7 @@
             platformMonthlyVolumeCr: 5125.303528266006,
             frqP2mPayeeTxnCount: 2,
             streakDays: 1,
-            userTotalCashbackEarned: 20,
+            userTotalCashbackEarned: 654,
             cashbackSpends: 5,
             maxHour: 11,
             totalTxns: 4,
@@ -875,12 +880,8 @@
         };
 
         function showDebugModal(content) {
-            const modal = document.getElementById('debug-modal');
-            const pre = document.getElementById('debug-content');
-            if (modal && pre) {
-                pre.textContent = typeof content === 'object' ? JSON.stringify(content, null, 2) : String(content);
-                modal.style.display = 'flex';
-            }
+            // Debug modal disabled for production/demo
+            console.log('[Debug]', content);
         }
 
         // Wait for PayZapp bridge to be injected by the native layer
@@ -958,10 +959,30 @@
 
         // ===== Product Switching Logic =====
         const PRODUCTS = {
-            pixel: { image: 'assets/pixel.png', footer: 'Pixel Credit Card', cta: 'Meet Pixel', ctaLink: '#' },
-            smartbuy: { image: 'assets/smartbuy.png', footer: 'SmartBuy', cta: 'Meet SmartBuy', ctaLink: '#' },
-            semi: { image: 'assets/semi.png', footer: 'Smart EMI', cta: 'Convert to Smart EMI', ctaLink: '#' },
-            le: { image: 'assets/limit.png', footer: 'Limit Enhancement', cta: 'Upgrade Credit Limit', ctaLink: '#' }
+            pixel: {
+                image: 'assets/pixel.png',
+                footer: 'Pixel Credit Card',
+                cta: 'Meet Pixel',
+                ctaLink: 'payzapp://reactFullPage?component=ONBOARDING&name=CustomerCard&pixelEntryType=external'
+            },
+            smartbuy: {
+                image: 'assets/smartbuy.png',
+                footer: 'SmartBuy',
+                cta: 'Meet SmartBuy',
+                ctaLink: 'payzapp://reactFullPage?component=RN_HOMEPAGE&name=Shop'
+            },
+            semi: {
+                image: 'assets/semi.png',
+                footer: 'Your Credit Card',
+                cta: 'Convert to Smart EMI',
+                ctaLink: 'https://applyonline.hdfcbank.com/loan-against-assets/smartemi/smartemi.html?utm_source=payzapp_Spotlight&utm_medium=mobileapp&utm_campaign=SMARTEMI_2DECILE&utm_content=MKTG&utm_creative=Generic&utm_term=SEMIpayzapp'
+            },
+            le: {
+                image: 'assets/limit.png',
+                footer: 'Your Credit Card',
+                cta: 'Upgrade Credit Limit',
+                ctaLink: 'https://applyonline.hdfcbank.com/credit-cards/credit-card-limit-enhancement-form.html?utm_medium=mobileapp&utm_source=payzapp_Sporlight&utm_campaign=le-payzapp&utm_content=payzapp&utm_creative=Generic_le_payzapp'
+            }
         };
 
         async function initPayZappData() {
@@ -1007,6 +1028,24 @@
                     if (finalLink) openDeepLink(finalLink);
                 };
             }
+
+            // Update Total Cashback (Pixel specific)
+            const totalCashback = parseFloat(data.userTotalCashbackEarned) || 0;
+            const pixelIntro = document.getElementById('pixel-intro-text');
+
+            if (pixelIntro) {
+                if (totalCashback > 0) {
+                    pixelIntro.innerHTML = `You’ve already earned <span class="highlight">₹${totalCashback.toLocaleString('en-IN')}</span> cashback on PayZapp!`;
+                } else {
+                    pixelIntro.innerHTML = `Start your journey of savings with <span class="highlight">PayZapp!</span>`;
+                }
+            }
+
+            // Update Merchant Name (Semi specific)
+            const merchant = data.offusMerchantName || 'Merchant';
+            document.querySelectorAll('.merchant-name').forEach(el => {
+                el.textContent = merchant;
+            });
 
             // Wire Back Button
             const backBtn = document.getElementById('back-button');
@@ -1082,7 +1121,7 @@
             gsap.set(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, scale: 0, z: -1500, filter: 'blur(20px)' });
             gsap.set('.scene-2 h1', { opacity: 1, scale: 1, z: 0, filter: 'none' });
             gsap.set(scene2Chars, { opacity: 0, y: 50, filter: 'blur(6px)' });
-            gsap.set('.scene-3 .anim-group', { opacity: 0, scale: 0.5, z: -3000, filter: 'blur(40px)' });
+            gsap.set('.scene-3 .anim-group', { opacity: 0, scale: 0.5, z: -3000, filter: 'blur(0px)' });
             gsap.set('.lottie-envelope', { scale: 0.3 });
 
             // Master Timeline
@@ -1124,7 +1163,7 @@
             // SCENE 3
             const scene3TL = gsap.timeline();
             scene3TL.to('.scene-3 .anim-group', { opacity: 1, z: 0, scale: 1, filter: 'blur(0px)', duration: 3.5, ease: 'expo.out' })
-                .to('.lottie-envelope', { scale: 1.89, duration: 3.0, ease: 'expo.out' }, 0)
+                .to('.lottie-envelope', { scale: 1.0, duration: 3.0, ease: 'expo.out' }, 0)
                 .to('.tap-word', { opacity: 1, filter: 'blur(0px)', duration: 1.5, stagger: 0.3, ease: 'power2.out' }, '-=2.0')
                 .add(() => {
                     gsap.to('.lottie-envelope', { y: "-=20px", duration: 2, repeat: -1, yoyo: true, ease: "sine.inOut", id: "lottieFloat" });
@@ -1159,7 +1198,16 @@
                 });
 
                 envelopeAnimation.addEventListener('complete', () => {
-                    gsap.to('.lottie-envelope', { opacity: 0, duration: 0.5, ease: 'power2.out' });
+                    gsap.to('.lottie-envelope', {
+                        opacity: 0,
+                        duration: 0.5,
+                        ease: 'power2.out',
+                        onComplete: () => {
+                            const el = document.querySelector('.lottie-envelope');
+                            if (el) el.remove();
+                            envelopeAnimation.destroy();
+                        }
+                    });
                     gsap.to('#letter-message', { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.07, ease: 'power1.out' });
                     gsap.to('#letter-paper', { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.15, ease: 'back.out(1.2)' });
                     gsap.to('#product-reveal', {
@@ -1266,6 +1314,7 @@
             if (modal) modal.style.display = 'none';
         }
     </script>
+
 </body>
 
 </html>
