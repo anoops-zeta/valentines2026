@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@600&family=MonteCarlo&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600&family=MonteCarlo&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap"
         rel="stylesheet">
     <style>
         :root {
@@ -94,7 +94,8 @@
             width: 100%;
             height: 100%;
             transform-style: preserve-3d;
-            will-change: transform, opacity, filter;
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
             backface-visibility: hidden;
         }
 
@@ -111,11 +112,11 @@
             font-style: italic;
             font-weight: 400;
             font-size: 3rem;
-            line-height: 1.2;
+            line-height: 1.4;
             text-shadow: 0 2px 10px #016ebc8f;
             white-space: normal;
             opacity: 0;
-            will-change: transform, opacity, filter;
+            will-change: transform, opacity;
             backface-visibility: hidden;
             perspective: 400px;
         }
@@ -123,6 +124,8 @@
         h1 .char {
             display: inline-block;
             will-change: transform, opacity;
+            padding: 0 0.1em;
+            margin: 0 -0.1em;
         }
 
         .scene-2 h1 {
@@ -173,8 +176,8 @@
         }
 
         .s2-g7 {
-            top: -40px;
-            left: -80px;
+            top: -10px;
+            left: -40px;
             width: 300px;
         }
 
@@ -185,7 +188,7 @@
             opacity: 0;
             filter: blur(8px);
             transform-style: preserve-3d;
-            will-change: transform, opacity, filter;
+            will-change: transform, opacity;
             backface-visibility: hidden;
             transform: translateZ(0);
         }
@@ -203,7 +206,7 @@
         }
 
         .scene-3 {
-            pointer-events: auto;
+            pointer-events: none;
             cursor: pointer;
         }
 
@@ -245,7 +248,8 @@
             /* Visual centering adjustment */
             z-index: 1;
             transform: none;
-            pointer-events: auto;
+            will-change: transform;
+            pointer-events: none;
         }
 
         .letter-message {
@@ -315,10 +319,11 @@
 
         .message-body {
             font-size: 1.1rem;
-            line-height: 180%;
+            line-height: 185%;
             background-image: linear-gradient(rgba(213, 132, 162, 0.15) 1px, transparent 1px);
             background-size: 100% 2rem;
             background-position: 0 1.8rem;
+            font-weight: 500;
         }
 
         .message-body p {
@@ -351,14 +356,12 @@
             font-family: "Source Serif 4", serif;
             color: #D584A2;
             font-size: 1.1rem;
-            margin-bottom: 5px;
         }
 
-        .footer-name {
-            font-family: "MonteCarlo", cursive;
-            color: #983A68;
-            font-size: 2.0rem;
-            line-height: 110%;
+        .footer-logo {
+            width: 100px;
+            height: auto;
+            margin-top: 10px;
         }
 
         .highlight {
@@ -382,7 +385,7 @@
         .my-dear {
             font-family: "Playfair Display", serif;
             color: #D584A2;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             margin-bottom: -5px;
         }
 
@@ -394,19 +397,56 @@
         }
 
         .cursive-name {
-            font-family: "MonteCarlo", cursive;
+            font-family: "Source Serif 4", cursive;
             color: #983A68;
-            font-size: 2.8rem;
+            font-size: 2.5rem;
             line-height: 110%;
+            font-style: italic;
+            font-weight: 500;
+            letter-spacing: -0.15rem;
         }
 
-        .intro-heart {
-            color: #FFC7F2;
-            font-size: 18px;
-            filter: blur(0.5px);
-            -webkit-filter: blur(0.5px);
+        .css-heart {
+            position: relative;
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: #FFC7F2;
+            transform: rotate(-45deg);
             opacity: 0.8;
-            margin-top: -10px;
+            filter: blur(0.5px);
+            margin: 5px 0 0 0;
+            /* Space for the top bumps after rotation */
+        }
+
+        .css-heart::before,
+        .css-heart::after {
+            content: "";
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: #FFC7F2;
+            border-radius: 50%;
+        }
+
+        .css-heart::before {
+            top: -6px;
+            left: 0;
+        }
+
+        .css-heart::after {
+            top: 0;
+            left: 6px;
+        }
+
+        .heart-left {
+            transform: rotate(-57deg);
+            /* -45 - 12 */
+        }
+
+        .heart-right {
+            transform: rotate(-33deg);
+            /* -45 + 12 */
         }
 
         .product-reveal {
@@ -435,7 +475,7 @@
         .pixel-logo-reveal {
             position: relative;
             z-index: 2;
-            width: 140px;
+            width: 180px;
             height: auto;
         }
 
@@ -591,14 +631,14 @@
         }
 
         .letter-heart-pulse {
-            filter: blur(12px);
+            filter: blur(0.4rem);
             opacity: 0.5;
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 240px;
-            height: 240px;
+            width: 280px;
+            height: 280px;
             z-index: 1;
             pointer-events: none;
         }
@@ -683,6 +723,76 @@
                 transform: translateY(0);
             }
         }
+
+        /* Error Screen Styles */
+        .error-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('assets/background.png') no-repeat center center;
+            background-size: cover;
+            z-index: 20000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .error-icon-container {
+            width: 120px;
+            height: 120px;
+            position: relative;
+        }
+
+        .error-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .error-title {
+            font-family: "Source Serif 4", serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 2rem;
+            color: #006BB7;
+            margin-bottom: 1rem;
+            line-height: 120%;
+        }
+
+        .error-desc {
+            font-family: "Inter", sans-serif;
+            color: #536F85;
+            font-size: 1rem;
+            line-height: 1.5;
+            font-weight: 400;
+            margin: 0;
+        }
+
+        .error-button {
+            position: absolute;
+            bottom: 32px;
+            left: 32px;
+            right: 32px;
+            background-color: #1D86FF;
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 14px;
+            font-family: "Inter", sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+
+        }
+
+        .error-button:active {
+            transform: scale(0.96);
+        }
     </style>
 </head>
 
@@ -754,23 +864,23 @@
                 <img src="assets/Letter.png" alt="Letter Background" class="letter-bg">
                 <div class="letter-content" id="letter-content">
                     <div class="letter-header">
-                        <span class="my-dear">My dear,</span>
+                        <span class="my-dear">Dear</span>
                         <div class="name-container">
-                            <span class="intro-heart">♥</span>
+                            <div class="css-heart heart-left"></div>
                             <span class="cursive-name user-name">Anoop</span>
-                            <span class="intro-heart">♥</span>
+                            <div class="css-heart heart-right"></div>
                         </div>
                     </div>
                     <!-- Smart Buy (default) -->
                     <div class="message-body" data-product="smartbuy" style="display: none;">
                         <p>
-                            Turn your travel and brand <br>
-                            spends into big savings.
+                            Turn your travel and brand
+                            spends into bigger savings.
                         </p>
                         <p>
-                            With SmartBuy, enjoy <span class="highlight">up to 10% <br>
-                                cashback</span> and <span class="highlight">10x rewards</span> on flights, <br>
-                            hotels, and vouchers. Smarter <br>
+                            With SmartBuy, enjoy <span class="highlight">up to 10%
+                                cashback</span> and <span class="highlight">10x rewards</span> on flights,
+                            hotels, and vouchers. Smarter
                             rewards for your lifestyle.
                         </p>
                     </div>
@@ -778,15 +888,13 @@
                     <!-- Pixel -->
                     <div class="message-body" data-product="pixel" style="display: none;">
                         <p id="pixel-intro-text">
-                            You’ve already earned <span class="highlight">₹<span class="total-cashback">0</span></span>
-                            <br>
-                            on PayZapp!
+                            You have already earned <span class="highlight">₹<span
+                                    class="total-cashback">0</span></span>
+                            on PayZapp! With a Pixel Credit Card, you can earn even more.
                         </p>
                         <p>
-                            Now, level up with a Pixel Credit Card. <br>
-                            Get <span class="highlight">3% cashback</span> on daily <br>
-                            spends and boost your yearly <br>
-                            savings by up to <span class="highlight">₹7,000.</span>
+                            Enjoy up to <span class="highlight">5% cashback</span> on your
+                            daily spends and boost your yearly savings by up to <span class="highlight">₹7,000.</span>
                         </p>
                     </div>
 
@@ -794,12 +902,12 @@
                     <div class="message-body" data-product="semi" style="display: none;">
                         <p>
                             Your spends at <span class="highlight"><span class="merchant-name">Merchant</span></span>
-                            <br>
-                            don't have to strain your budget.
+
+                            does not have to strain your budget.
                         </p>
                         <p>
-                            Convert them into Smart EMIs to <br>
-                            spread your payments comfortably <br>
+                            Convert them into <span class="highlight">Smart EMIs</span> to
+                            spread your payments comfortably
                             and keep your cash flow in control.
                         </p>
                     </div>
@@ -807,14 +915,14 @@
                     <!-- Limit Enhancement -->
                     <div class="message-body" data-product="le" style="display: none;">
                         <p>
-                            You're making the most of your <br>
-                            credit card - you <span class="highlight">nearly hit your <br>
+                            You're making the most of your
+                            credit card - you <span class="highlight">nearly hit your
                                 credit limit</span> last month!
                         </p>
                         <p>
-                            This Valentine’s Day, give yourself <br>
-                            more room to celebrate with a credit <br>
-                            card limit upgrade. More freedom <br>
+                            This Valentine's Day, give yourself
+                            more room to celebrate with a <span class="highlight">credit
+                                limit upgrade</span>. More freedom
                             for your plans and your lifestyle.
                         </p>
                     </div>
@@ -835,8 +943,8 @@
                             style="position: relative; z-index: 2;">
                     </div>
                     <div class="letter-footer">
-                        <span class="footer-prefix">- With care and love,</span>
-                        <span class="footer-name">SmartBuy</span>
+                        <span class="footer-prefix">With care and love,</span>
+                        <img src="assets/pz-logo.svg" alt="PayZapp" class="footer-logo">
                     </div>
                 </div>
             </div>
@@ -851,20 +959,25 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
     <!-- GSAP Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js"></script>
 
     <script>
+        // Register GSAP CustomEase
+        gsap.registerPlugin(CustomEase);
+        CustomEase.create("letterEase", "0.32, 0.94, 0.6, 1");
+
         // ===== PayZapp Bridge =====
         // Set to true to force mock data for local testing
         const USE_MOCK_DATA = false;
 
         const MOCK_DATA = {
             totalSpends: 112826.9,
-            offusMerchantName: "Amazon",
+            offusMerchantName: "AMAZON",
             platformMonthlyUsers: 1758985,
             platformMonthlyVolumeCr: 5125.303528266006,
             frqP2mPayeeTxnCount: 2,
             streakDays: 1,
-            userTotalCashbackEarned: 654,
+            userTotalCashbackEarned: 653,
             cashbackSpends: 5,
             maxHour: 11,
             totalTxns: 4,
@@ -917,11 +1030,9 @@
                     if (bridgeReady && window.payzapp) {
                         const jsonString = await window.payzapp.fetchRemoteData();
                         data = JSON.parse(jsonString);
-                        // showDebugModal('✓ PayZapp Data Received:\n' + JSON.stringify(data, null, 2));
                     } else {
-                        // Bridge never appeared — fallback to mock
-                        data = MOCK_DATA;
-                        // showDebugModal('⚠️ PayZapp bridge not found after 3s. Using fallback mock data:\n' + JSON.stringify(data, null, 2));
+                        // Bridge never appeared — return null to trigger error screen
+                        return null;
                     }
                 }
 
@@ -961,39 +1072,97 @@
         const PRODUCTS = {
             pixel: {
                 image: 'assets/pixel.png',
-                footer: 'Pixel Credit Card',
                 cta: 'Meet Pixel',
                 ctaLink: 'payzapp://reactFullPage?component=ONBOARDING&name=CustomerCard&pixelEntryType=external'
             },
             smartbuy: {
                 image: 'assets/smartbuy.png',
-                footer: 'SmartBuy',
                 cta: 'Meet SmartBuy',
                 ctaLink: 'payzapp://reactFullPage?component=RN_HOMEPAGE&name=Shop'
             },
             semi: {
                 image: 'assets/semi.png',
-                footer: 'Your Credit Card',
                 cta: 'Convert to Smart EMI',
                 ctaLink: 'https://applyonline.hdfcbank.com/loan-against-assets/smartemi/smartemi.html?utm_source=payzapp_Spotlight&utm_medium=mobileapp&utm_campaign=SMARTEMI_2DECILE&utm_content=MKTG&utm_creative=Generic&utm_term=SEMIpayzapp'
             },
             le: {
                 image: 'assets/limit.png',
-                footer: 'Your Credit Card',
                 cta: 'Upgrade Credit Limit',
                 ctaLink: 'https://applyonline.hdfcbank.com/credit-cards/credit-card-limit-enhancement-form.html?utm_medium=mobileapp&utm_source=payzapp_Sporlight&utm_campaign=le-payzapp&utm_content=payzapp&utm_creative=Generic_le_payzapp'
             }
         };
 
+        function triggerHaptic(duration = 10) {
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(duration);
+            }
+        }
+
+        function showErrorScreen() {
+            const errorScreen = document.getElementById('error-screen');
+            const loader = document.getElementById('loader-overlay');
+            if (errorScreen) {
+                errorScreen.style.display = 'flex';
+
+                // Initial state for animation
+                gsap.set(['.error-icon-container', '.error-title', '.error-desc', '.error-button'], {
+                    opacity: 0,
+                    y: 20,
+                    filter: 'blur(10px)'
+                });
+
+                // Staggered entry animation
+                gsap.to(['.error-icon-container', '.error-title', '.error-desc', '.error-button'], {
+                    opacity: 1,
+                    y: 0,
+                    filter: 'blur(0px)',
+                    duration: 0.6,
+                    stagger: 0.1,
+                    ease: 'power2.out',
+                    delay: 0.3
+                });
+            }
+            if (loader) loader.style.display = 'none';
+        }
+
+        function formatRupee(num) {
+            if (num >= 100000) {
+                return (num / 100000).toFixed(2).replace(/\.00$/, '') + 'L';
+            }
+            return Math.floor(num).toLocaleString('en-IN');
+        }
+
         async function initPayZappData() {
-            const data = await fetchRemoteData();
             const params = new URLSearchParams(window.location.search);
+            if (params.get('error')) {
+                showErrorScreen();
+                return;
+            }
+
+            let data;
+            try {
+                data = await fetchRemoteData();
+            } catch (e) {
+                console.error("Failed to fetch data", e);
+                showErrorScreen();
+                return;
+            }
+
+            if (!data) {
+                showErrorScreen();
+                return;
+            }
 
             // Priority: URL Param > PayZapp Data > Default
             const productId = params.get('product') || data.product || 'smartbuy';
 
-            // Extract Name: Prioritize URL > data.userName > data.name > Default
-            let rawName = params.get('name') || data.userName || data.name || 'Anoop';
+            // Extract Name: Prioritize URL > data.userName > data.name
+            let rawName = params.get('name') || data.userName || data.name;
+
+            if (!rawName) {
+                showErrorScreen();
+                return;
+            }
 
             // Convert to Title Case (e.g., "PRASHANT SINGH" -> "Prashant")
             // We only take the first name for a friendlier greeting
@@ -1014,10 +1183,6 @@
             const productImg = document.querySelector('.pixel-logo-reveal');
             if (productImg) productImg.src = config.image;
 
-            // Update footer name
-            const footerName = document.querySelector('.footer-name');
-            if (footerName) footerName.textContent = config.footer;
-
             // Update CTA button
             const ctaBtn = document.getElementById('cta-button');
             if (ctaBtn) {
@@ -1025,6 +1190,7 @@
                 const finalLink = (config.ctaLink && config.ctaLink !== '#') ? config.ctaLink : data.ctaLink;
                 ctaBtn.onclick = (e) => {
                     e.stopPropagation();
+                    triggerHaptic(40);
                     if (finalLink) openDeepLink(finalLink);
                 };
             }
@@ -1035,17 +1201,40 @@
 
             if (pixelIntro) {
                 if (totalCashback > 0) {
-                    pixelIntro.innerHTML = `You’ve already earned <span class="highlight">₹${totalCashback.toLocaleString('en-IN')}</span> cashback on PayZapp!`;
+                    pixelIntro.innerHTML = `You’ve already earned <span class="highlight">₹${formatRupee(totalCashback)}</span> cashback on PayZapp! With a Pixel Credit Card, you can earn even more.`;
                 } else {
-                    pixelIntro.innerHTML = `Start your journey of savings with <span class="highlight">PayZapp!</span>`;
+                    pixelIntro.innerHTML = `Start your journey of savings with <span class="highlight">Pixel Credit Card!</span>`;
+                }
+            }
+
+            // Update SmartBuy messaging based on totalSpends
+            const totalSpends = parseFloat(data.totalSpends) || 0;
+            const smartBuyBody = document.querySelector('.message-body[data-product="smartbuy"]');
+            if (smartBuyBody) {
+                const ps = smartBuyBody.querySelectorAll('p');
+                if (ps.length >= 2) {
+                    if (totalSpends > 0) {
+                        ps[0].innerHTML = `You spent <span class="highlight">₹${formatRupee(totalSpends)}</span> in 2025!`;
+                        ps[1].innerHTML = `But did you know SmartBuy gives you up to <span class="highlight">10% Cashback</span> and <span class="highlight">10X Rewards</span> on top of that? Unlock these savings on Amazon, Myntra, MakeMyTrip and more.`;
+                    } else {
+                        ps[0].innerHTML = `Make every rupee count in 2026.`;
+                        ps[1].innerHTML = `Turn your travel and shopping into big savings on SmartBuy. Get <span class="highlight">up to 10% Cashback</span> and <span class="highlight">10X Rewards</span> on flights, hotels, and brand vouchers instantly.`;
+                    }
                 }
             }
 
             // Update Merchant Name (Semi specific)
-            const merchant = data.offusMerchantName || 'Merchant';
-            document.querySelectorAll('.merchant-name').forEach(el => {
-                el.textContent = merchant;
-            });
+            let merchant = data.offusMerchantName;
+            const semiDesc = document.querySelector('.message-body[data-product="semi"] p:first-child');
+            if (semiDesc) {
+                if (!merchant || merchant.trim() === "") {
+                    semiDesc.innerHTML = `Your big spends do not have to strain your budget.`;
+                } else {
+                    // Convert to Title Case (e.g., "AMAZON PAY" -> "Amazon Pay")
+                    merchant = merchant.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+                    semiDesc.innerHTML = `Your spends at <span class="highlight"><span class="merchant-name">${merchant}</span></span> does not have to strain your budget.`;
+                }
+            }
 
             // Wire Back Button
             const backBtn = document.getElementById('back-button');
@@ -1142,8 +1331,9 @@
                 // Letters stagger out - NOW INCLUDES NAME
                 .to(scene1Chars, { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.5, stagger: 0.04, ease: 'power2.in' }, 2.8)
                 // Clouds & assets exit
-                .to(['.c1', '.c2'], { z: 1000, scale: 5, opacity: 0, filter: 'blur(20px)', duration: 1.8, ease: 'power1.in' }, '-=1.8')
-                .to(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, filter: 'blur(30px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8');
+                .to(['.c1', '.c2'], { z: 1000, scale: 5, opacity: 0, filter: 'blur(0px)', duration: 1.8, ease: 'power1.in' }, '-=1.8')
+                .to(['.s1-g1', '.s1-g2', '.s1-g3'], { opacity: 0, filter: 'blur(0px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8')
+                .set(['.c1', '.c2', '.s1-g1', '.s1-g2', '.s1-g3', '.scene-1 h1'], { display: 'none' });
 
             // SCENE 2
             const scene2TL = gsap.timeline();
@@ -1158,11 +1348,13 @@
                 // Letters stagger out
                 .to(scene2Chars, { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.5, stagger: 0.02, ease: 'power2.in' }, 2.8)
                 // Assets exit
-                .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, filter: 'blur(30px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8');
+                .to(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7'], { opacity: 0, filter: 'blur(0px)', duration: 1.2, ease: 'power1.in', stagger: 0.15 }, '-=1.8')
+                .set(['.s2-g4', '.s2-g5', '.s2-g6', '.s2-g7', '.scene-2 h1'], { display: 'none' });
 
             // SCENE 3
             const scene3TL = gsap.timeline();
-            scene3TL.to('.scene-3 .anim-group', { opacity: 1, z: 0, scale: 1, filter: 'blur(0px)', duration: 3.5, ease: 'expo.out' })
+            scene3TL.set(['.lottie-envelope', '.scene-3'], { pointerEvents: 'auto' })
+                .to('.scene-3 .anim-group', { opacity: 1, z: 0, scale: 1, filter: 'blur(0px)', duration: 3.5, ease: 'expo.out' })
                 .to('.lottie-envelope', { scale: 1.0, duration: 3.0, ease: 'expo.out' }, 0)
                 .to('.tap-word', { opacity: 1, filter: 'blur(0px)', duration: 1.5, stagger: 0.3, ease: 'power2.out' }, '-=2.0')
                 .add(() => {
@@ -1174,16 +1366,26 @@
 
             // Initialize Lottie and return a Promise that resolves when it's ready
             return new Promise((resolve) => {
-                const envelopeAnimation = lottie.loadAnimation({
+                envelopeAnimation = lottie.loadAnimation({
                     container: document.getElementById('lottie-envelope'),
                     renderer: 'svg',
-                    loop: false,
+                    loop: true,
                     autoplay: false,
-                    path: 'assets/letter.json'
+                    path: `assets/letter.json?v=${Date.now()}`,
+                    rendererSettings: {
+                        preserveAspectRatio: 'xMidYMid slice',
+                        progressiveLoad: false
+                    }
                 });
 
-                // Wait for Lottie to be ready
+                const forceRender = () => {
+                    envelopeAnimation.playSegments([0, 10], true);
+                };
+
+                // Wait for Lottie to be ready (both data and DOM)
+                envelopeAnimation.addEventListener('data_ready', forceRender);
                 envelopeAnimation.addEventListener('DOMLoaded', () => {
+                    forceRender();
                     resolve();
                 });
 
@@ -1192,10 +1394,22 @@
 
                 // Wire interactions
                 document.querySelector('.scene-3').addEventListener('click', () => {
+                    triggerHaptic(20);
+                    document.querySelector('.scene-3').style.pointerEvents = 'none';
                     gsap.killTweensOf('.lottie-envelope', 'y');
+                    gsap.killTweensOf('.tap-word');
+
+                    // Snappy scale feedback
+                    gsap.timeline()
+                        .to('.lottie-envelope', { scale: 0.96, duration: 0.1, yoyo: true, repeat: 1 }); // Original was .to('.lottie-envelope', { scale: 0.92, duration: 0.1, ease: 'power2.out' }) .to('.lottie-envelope', { scale: 1, duration: 0.4, ease: 'back.out(3)' });
+
+                    // Stop loop and play full animation
+                    envelopeAnimation.stop();
+                    envelopeAnimation.loop = false;
+                    envelopeAnimation.resetSegments(true);
                     envelopeAnimation.play();
                     gsap.to('.tap-word', { opacity: 0, filter: 'blur(20px)', duration: 0.8, ease: 'power2.inOut' });
-                });
+                }, { once: true });
 
                 envelopeAnimation.addEventListener('complete', () => {
                     gsap.to('.lottie-envelope', {
@@ -1208,8 +1422,8 @@
                             envelopeAnimation.destroy();
                         }
                     });
-                    gsap.to('#letter-message', { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.07, ease: 'power1.out' });
-                    gsap.to('#letter-paper', { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.15, ease: 'back.out(1.2)' });
+                    gsap.to('#letter-message', { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.07, ease: 'letterEase' });
+                    gsap.to('#letter-paper', { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.15, ease: 'letterEase' });
                     gsap.to('#product-reveal', {
                         opacity: 1,
                         duration: 0.8,
@@ -1219,7 +1433,7 @@
                     gsap.to(['#cta-button', '#button-fade-overlay'], {
                         opacity: 1,
                         pointerEvents: (i, el) => el.id === 'cta-button' ? 'auto' : 'none',
-                        duration: 0.8,
+                        duration: 0.3,
                         delay: 0.7,
                         ease: 'power1.out'
                     });
@@ -1315,6 +1529,17 @@
         }
     </script>
 
+    <!-- Error Screen -->
+    <div id="error-screen" class="error-screen">
+        <!-- Reusing back button behavior, likely needs handling in JS to ensure visibility -->
+        <div class="error-icon-container">
+            <img src="assets/heart-broken.png" alt="No Match" class="error-icon">
+        </div>
+        <h2 class="error-title">Trouble Finding Your Letter</h2>
+        <p class="error-desc">We ran into a small problem while finding your surprise letter. Let's give it another go.
+        </p>
+        <button class="error-button" onclick="window.location.reload()">Try Again</button>
+    </div>
 </body>
 
 </html>
